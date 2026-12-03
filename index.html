@@ -2,209 +2,366 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>AR 3D Object Viewer</title>
+  <title>AR 3D Object Viewer</title>
 
-    <!-- Google Model Viewer -->
-    <script type="module"
-      src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
-    </script>
+  <script type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
+  </script>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #101c3b, #263d70);
-            color: white;
-            min-height: 100vh;
-            text-align: center;
-            padding: 25px 15px;
-        }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: white;
+      text-align: center;
+    }
 
-        header {
-            margin-bottom: 25px;
-        }
+    header {
+      padding: 22px 12px;
+      background: #17243a;
+    }
 
-        header h1 {
-            font-size: 30px;
-            margin-bottom: 10px;
-        }
+    header h1 {
+      margin: 0;
+      color: #65d6ff;
+      font-size: 27px;
+    }
 
-        header p {
-            color: #d4dcf5;
-        }
+    header p {
+      color: #c5d4e8;
+      margin-bottom: 0;
+    }
 
-        .viewer-container {
-            max-width: 800px;
-            margin: auto;
-            background: white;
-            padding: 15px;
-            border-radius: 18px;
-            color: #17213a;
-        }
+    .container {
+      max-width: 950px;
+      margin: auto;
+      padding: 18px;
+    }
 
-        model-viewer {
-            width: 100%;
-            height: 430px;
-            background: #eef2ff;
-            border-radius: 12px;
-        }
+    h2 {
+      color: #65d6ff;
+    }
 
-        .controls {
-            margin-top: 18px;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+    .model-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
 
-        button {
-            padding: 13px 20px;
-            border: none;
-            border-radius: 9px;
-            background: #315fe8;
-            color: white;
-            font-size: 15px;
-            cursor: pointer;
-        }
+    .model-btn {
+      padding: 14px 8px;
+      background: #243550;
+      border: 2px solid transparent;
+      color: white;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+    }
 
-        button:hover {
-            background: #173bb0;
-        }
+    .model-btn.active {
+      border-color: #65d6ff;
+      background: #164a68;
+    }
 
-        .ar-button {
-            background: #0b9870;
-        }
+    model-viewer {
+      width: 100%;
+      height: 430px;
+      background: #e9f4fb;
+      border-radius: 18px;
+      overflow: hidden;
+    }
 
-        .ar-button:hover {
-            background: #087453;
-        }
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0;
+    }
 
-        .info {
-            max-width: 800px;
-            margin: 25px auto;
-            padding: 20px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 12px;
-            line-height: 1.8;
-        }
+    .control-btn {
+      padding: 12px 18px;
+      background: #087eae;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      font-size: 15px;
+      cursor: pointer;
+    }
 
-        footer {
-            margin-top: 25px;
-            color: #cbd5e1;
-            font-size: 13px;
-        }
-    </style>
+    .control-btn:hover {
+      background: #05658d;
+    }
+
+    .ar-button {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      background: #087eae;
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #modelName {
+      color: #65d6ff;
+      margin-top: 20px;
+    }
+
+    #status {
+      color: #c5d4e8;
+      min-height: 24px;
+      font-size: 14px;
+    }
+
+    footer {
+      padding: 20px;
+      color: #9fb0c8;
+      font-size: 13px;
+    }
+
+    @media(max-width: 600px) {
+      .model-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      model-viewer {
+        height: 350px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-    <header>
-        <h1>AR 3D Object Viewer</h1>
-        <p>Explore 3D objects in your real environment</p>
-    </header>
+  <header>
+    <h1>AR 3D Object Viewer</h1>
+    <p>Explore 3D objects in your real world</p>
+  </header>
 
-    <div class="viewer-container">
+  <div class="container">
 
-        <h2>3D Astronaut Model</h2>
+    <h2>Select a 3D Object</h2>
 
-        <model-viewer
-            id="astronaut"
-            src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
-            alt="3D astronaut model"
-            camera-controls
-            auto-rotate
-            ar
-            ar-modes="webxr scene-viewer quick-look"
-            ar-placement="floor"
-            shadow-intensity="1"
-            exposure="1"
-            environment-image="neutral"
-            style="width:100%; height:430px;">
+    <div class="model-list">
 
-            <button slot="ar-button" class="ar-button">
-                View in Your Space
-            </button>
+      <button class="model-btn active"
+        onclick="selectModel('astronaut')">
+        🚀 Astronaut
+      </button>
 
-        </model-viewer>
+      <button class="model-btn"
+        onclick="selectModel('robot')">
+        🤖 Robot
+      </button>
 
-        <div class="controls">
+      <button class="model-btn"
+        onclick="selectModel('neil')">
+        👨‍🚀 Neil Armstrong
+      </button>
 
-            <button onclick="rotateModel()">
-                Rotate Model
-            </button>
-
-            <button onclick="zoomIn()">
-                Zoom In
-            </button>
-
-            <button onclick="zoomOut()">
-                Zoom Out
-            </button>
-
-            <button onclick="resetView()">
-                Reset View
-            </button>
-
-        </div>
+      <button class="model-btn"
+        onclick="selectModel('car')">
+        🚗 Toy Car
+      </button>
 
     </div>
 
-    <div class="info">
+    <h2 id="modelName">Astronaut</h2>
 
-        <h2>About This Project</h2>
+    <model-viewer
+      id="viewer"
+      src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+      alt="3D Astronaut model"
+      camera-controls
+      auto-rotate
+      ar
+      ar-modes="scene-viewer webxr"
+      ar-placement="floor"
+      ar-scale="auto"
+      shadow-intensity="1"
+      exposure="1"
+      touch-action="pan-y">
 
-        <p>
-            This application uses Augmented Reality to
-            display a 3D astronaut in the real world.
-        </p>
+      <button slot="ar-button" class="ar-button">
+        View in Your Space
+      </button>
 
-        <p>
-            Users can rotate, zoom and place the 3D
-            object in their surroundings.
-        </p>
+    </model-viewer>
 
-        <p>
-            Technology: HTML, CSS, JavaScript and AR.
-        </p>
+    <div class="controls">
+
+      <button class="control-btn" onclick="zoomIn()">
+        Zoom In +
+      </button>
+
+      <button class="control-btn" onclick="zoomOut()">
+        Zoom Out −
+      </button>
+
+      <button class="control-btn" onclick="toggleRotation()">
+        Toggle Rotation
+      </button>
+
+      <button class="control-btn" onclick="resetView()">
+        Reset View
+      </button>
 
     </div>
 
-    <footer>
-        AR 3D Object Viewer | College Mini Project
-    </footer>
+    <p id="status">Select a model to explore it in 3D or AR.</p>
 
-    <script>
+  </div>
 
-        const model = document.getElementById("astronaut");
+  <footer>
+    AR 3D Object Viewer | College Project
+  </footer>
 
-        function rotateModel() {
-            model.autoRotate = !model.autoRotate;
-        }
+  <script>
 
-        function zoomIn() {
-            model.fieldOfView = "25deg";
-        }
+    const models = {
 
-        function zoomOut() {
-            model.fieldOfView = "45deg";
-        }
+      astronaut: {
+        name: "Astronaut",
+        src: "https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+      },
 
-        function resetView() {
-            model.cameraOrbit = "0deg 75deg 105%";
-            model.fieldOfView = "30deg";
-            model.autoRotate = true;
-        }
+      robot: {
+        name: "Robot",
+        src: "https://modelviewer.dev/shared-assets/models/RobotExpressive.glb"
+      },
 
-    </script>
+      neil: {
+        name: "Neil Armstrong",
+        src: "https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb"
+      },
+
+      car: {
+        name: "Toy Car",
+        src: "https://modelviewer.dev/shared-assets/models/glTF-Sample-Assets/Models/ToyCar/glTF-Binary/ToyCar.glb"
+      }
+
+    };
+
+    const viewer = document.getElementById("viewer");
+    const modelName = document.getElementById("modelName");
+    const status = document.getElementById("status");
+
+    let currentModel = "astronaut";
+    let rotating = true;
+    let zoomLevel = 1;
+
+    function selectModel(modelKey) {
+
+      const selected = models[modelKey];
+
+      if (!selected) return;
+
+      currentModel = modelKey;
+
+      viewer.src = selected.src;
+      viewer.alt = "3D model of " + selected.name;
+
+      modelName.textContent = selected.name;
+
+      zoomLevel = 1;
+      viewer.setAttribute("camera-orbit", "auto auto auto");
+
+      viewer.setAttribute("auto-rotate", "");
+
+      rotating = true;
+
+      document.querySelectorAll(".model-btn").forEach(button => {
+        button.classList.remove("active");
+      });
+
+      const buttons = document.querySelectorAll(".model-btn");
+
+      const selectedIndex = Object.keys(models).indexOf(modelKey);
+
+      buttons[selectedIndex].classList.add("active");
+
+      status.textContent = selected.name + " selected. Loading 3D model...";
+
+    }
+
+    viewer.addEventListener("load", () => {
+      status.textContent = currentModel === "astronaut"
+        ? "Astronaut loaded successfully!"
+        : models[currentModel].name + " loaded successfully!";
+    });
+
+    viewer.addEventListener("error", () => {
+      status.textContent =
+        "Unable to load this model. Check your internet connection and try again.";
+    });
+
+    function zoomIn() {
+
+      const orbit = viewer.getCameraOrbit();
+
+      const newRadius = Math.max(orbit.radius * 0.8, 0.2);
+
+      viewer.setAttribute(
+        "camera-orbit",
+        `${orbit.theta}rad ${orbit.phi}rad ${newRadius}m`
+      );
+
+    }
+
+    function zoomOut() {
+
+      const orbit = viewer.getCameraOrbit();
+
+      const newRadius = Math.min(orbit.radius * 1.2, 20);
+
+      viewer.setAttribute(
+        "camera-orbit",
+        `${orbit.theta}rad ${orbit.phi}rad ${newRadius}m`
+      );
+
+    }
+
+    function toggleRotation() {
+
+      rotating = !rotating;
+
+      if (rotating) {
+        viewer.setAttribute("auto-rotate", "");
+        status.textContent = "Automatic rotation enabled.";
+      } else {
+        viewer.removeAttribute("auto-rotate");
+        status.textContent = "Automatic rotation paused.";
+      }
+
+    }
+
+    function resetView() {
+
+      viewer.setAttribute("camera-orbit", "auto auto auto");
+
+      viewer.setAttribute("auto-rotate", "");
+
+      rotating = true;
+
+      status.textContent = "View reset successfully.";
+
+    }
+
+  </script>
 
 </body>
 </html>
