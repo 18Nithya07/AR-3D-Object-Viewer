@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,19 +26,18 @@
     }
 
     header {
-      padding: 22px 12px;
+      padding: 24px 12px;
       background: #17243a;
     }
 
     header h1 {
       margin: 0;
       color: #65d6ff;
-      font-size: 27px;
+      font-size: 28px;
     }
 
     header p {
       color: #c5d4e8;
-      margin-bottom: 0;
     }
 
     .container {
@@ -54,7 +54,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin: 18px 0;
+      margin: 20px 0;
     }
 
     .model-btn {
@@ -85,7 +85,7 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin: 18px 0;
+      margin: 20px 0;
     }
 
     .control-btn {
@@ -94,12 +94,58 @@
       color: white;
       border: none;
       border-radius: 9px;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
     }
 
     .control-btn:hover {
       background: #05658d;
+    }
+
+    .customization {
+      background: #243550;
+      padding: 20px;
+      border-radius: 14px;
+      margin: 20px 0;
+    }
+
+    .customization label {
+      display: block;
+      margin: 12px;
+      font-weight: bold;
+    }
+
+    .customization input[type="color"] {
+      width: 75px;
+      height: 45px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .customization input[type="range"] {
+      width: 80%;
+      margin: 15px;
+      cursor: pointer;
+    }
+
+    .reset-color {
+      padding: 10px 18px;
+      background: #52647d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #modelName {
+      color: #65d6ff;
+    }
+
+    #status {
+      color: #c5d4e8;
+      min-height: 25px;
+      font-size: 14px;
     }
 
     .ar-button {
@@ -116,17 +162,6 @@
       cursor: pointer;
     }
 
-    #modelName {
-      color: #65d6ff;
-      margin-top: 20px;
-    }
-
-    #status {
-      color: #c5d4e8;
-      min-height: 24px;
-      font-size: 14px;
-    }
-
     footer {
       padding: 20px;
       color: #9fb0c8;
@@ -141,6 +176,10 @@
       model-viewer {
         height: 350px;
       }
+
+      header h1 {
+        font-size: 23px;
+      }
     }
   </style>
 </head>
@@ -149,7 +188,7 @@
 
   <header>
     <h1>AR 3D Object Viewer</h1>
-    <p>Explore 3D objects in your real world</p>
+    <p>Explore and customize 3D objects in your real world</p>
   </header>
 
   <div class="container">
@@ -189,9 +228,10 @@
       camera-controls
       auto-rotate
       ar
-      ar-modes="webxr"
+      ar-modes="scene-viewer webxr"
       ar-placement="floor"
       ar-scale="auto"
+      scale="1 1 1"
       shadow-intensity="1"
       exposure="1"
       touch-action="pan-y">
@@ -209,7 +249,7 @@
       </button>
 
       <button class="control-btn" onclick="zoomOut()">
-        Zoom Out −
+        Zoom Out -
       </button>
 
       <button class="control-btn" onclick="toggleRotation()">
@@ -222,7 +262,48 @@
 
     </div>
 
-    <p id="status">Select a model to explore it in 3D or AR.</p>
+    <div class="customization">
+
+      <h2>Customize Your Object</h2>
+
+      <label for="objectColor">
+        Change Object Colour
+      </label>
+
+      <input
+        type="color"
+        id="objectColor"
+        value="#ffffff"
+        onchange="changeColor(this.value)">
+
+      <p>Choose a colour for the 3D model.</p>
+
+      <button class="reset-color" onclick="resetColor()">
+        Restore Original Colour
+      </button>
+
+      <hr>
+
+      <label for="objectSize">
+        Adjust Object Size
+      </label>
+
+      <input
+        type="range"
+        id="objectSize"
+        min="0.5"
+        max="2"
+        step="0.1"
+        value="1"
+        oninput="changeSize(this.value)">
+
+      <p>Size: <span id="sizeValue">1.0x</span></p>
+
+    </div>
+
+    <p id="status">
+      Select a model to explore it in 3D or AR.
+    </p>
 
   </div>
 
@@ -231,6 +312,8 @@
   </footer>
 
   <script>
+
+    // Available 3D models
 
     const models = {
 
@@ -257,12 +340,26 @@
     };
 
     const viewer = document.getElementById("viewer");
+
     const modelName = document.getElementById("modelName");
+
     const status = document.getElementById("status");
 
+    const colorPicker = document.getElementById("objectColor");
+
+    const sizeSlider = document.getElementById("objectSize");
+
+    const sizeValue = document.getElementById("sizeValue");
+
     let currentModel = "astronaut";
+
     let rotating = true;
-    let zoomLevel = 1;
+
+    let selectedColor = "#ffffff";
+
+    let originalMaterials = [];
+
+    // Select a 3D model
 
     function selectModel(modelKey) {
 
@@ -272,13 +369,25 @@
 
       currentModel = modelKey;
 
-      viewer.src = selected.src;
-      viewer.alt = "3D model of " + selected.name;
+      status.textContent = "Loading " + selected.name + "...";
 
       modelName.textContent = selected.name;
 
-      zoomLevel = 1;
-      viewer.setAttribute("camera-orbit", "auto auto auto");
+      originalMaterials = [];
+
+      selectedColor = "#ffffff";
+
+      colorPicker.value = "#ffffff";
+
+      sizeSlider.value = "1";
+
+      sizeValue.textContent = "1.0x";
+
+      viewer.scale = "1 1 1";
+
+      viewer.src = selected.src;
+
+      viewer.alt = "3D model of " + selected.name;
 
       viewer.setAttribute("auto-rotate", "");
 
@@ -294,64 +403,213 @@
 
       buttons[selectedIndex].classList.add("active");
 
-      status.textContent = selected.name + " selected. Loading 3D model...";
+    }
+
+    // When model loads
+
+    viewer.addEventListener("load", () => {
+
+      originalMaterials = [];
+
+      try {
+
+        const materials = viewer.model.materials;
+
+        materials.forEach(material => {
+
+          const factor =
+            material.pbrMetallicRoughness.baseColorFactor;
+
+          originalMaterials.push({
+            material: material,
+            color: [...factor]
+          });
+
+        });
+
+        status.textContent =
+          models[currentModel].name + " loaded successfully!";
+
+      } catch (error) {
+
+        status.textContent =
+          "Model loaded. Material customization may not be supported.";
+
+      }
+
+    });
+
+    // Model loading error
+
+    viewer.addEventListener("error", () => {
+
+      status.textContent =
+        "Unable to load this model. Check your internet connection.";
+
+    });
+
+    // Convert HEX colour into RGB values
+
+    function hexToRGB(hex) {
+
+      const value = hex.replace("#", "");
+
+      return [
+        parseInt(value.substring(0, 2), 16) / 255,
+        parseInt(value.substring(2, 4), 16) / 255,
+        parseInt(value.substring(4, 6), 16) / 255
+      ];
 
     }
 
-    viewer.addEventListener("load", () => {
-      status.textContent = currentModel === "astronaut"
-        ? "Astronaut loaded successfully!"
-        : models[currentModel].name + " loaded successfully!";
-    });
+    // Change actual 3D material colour
 
-    viewer.addEventListener("error", () => {
+    function changeColor(color) {
+
+      selectedColor = color;
+
+      if (!viewer.model || originalMaterials.length === 0) {
+
+        status.textContent =
+          "This model has no editable materials.";
+
+        return;
+
+      }
+
+      const rgb = hexToRGB(color);
+
+      let changed = 0;
+
+      originalMaterials.forEach(item => {
+
+        try {
+
+          const alpha = item.color[3] ?? 1;
+
+          item.material.pbrMetallicRoughness.baseColorFactor = [
+            rgb[0],
+            rgb[1],
+            rgb[2],
+            alpha
+          ];
+
+          changed++;
+
+        } catch (error) {
+
+          // Skip materials that cannot be changed.
+
+        }
+
+      });
+
+      status.textContent = changed > 0
+        ? "3D model colour updated!"
+        : "Colour customization is not supported by this model.";
+
+    }
+
+    // Restore original model colours
+
+    function resetColor() {
+
+      if (originalMaterials.length === 0) {
+
+        status.textContent = "No original materials available.";
+
+        return;
+
+      }
+
+      originalMaterials.forEach(item => {
+
+        item.material.pbrMetallicRoughness.baseColorFactor =
+          [...item.color];
+
+      });
+
+      selectedColor = "#ffffff";
+
+      colorPicker.value = "#ffffff";
+
+      status.textContent = "Original model colours restored.";
+
+    }
+
+    // Adjust 3D model size
+
+    function changeSize(value) {
+
+      viewer.scale = `${value} ${value} ${value}`;
+
+      sizeValue.textContent =
+        Number(value).toFixed(1) + "x";
+
       status.textContent =
-        "Unable to load this model. Check your internet connection and try again.";
-    });
+        "Object size changed to " + value + "x";
+
+    }
+
+    // Zoom in
 
     function zoomIn() {
 
       const orbit = viewer.getCameraOrbit();
 
-      const newRadius = Math.max(orbit.radius * 0.8, 0.2);
+      const radius = Math.max(orbit.radius * 0.8, 0.2);
 
-      viewer.setAttribute(
-        "camera-orbit",
-        `${orbit.theta}rad ${orbit.phi}rad ${newRadius}m`
-      );
+      viewer.cameraOrbit =
+        `${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
 
     }
+
+    // Zoom out
 
     function zoomOut() {
 
       const orbit = viewer.getCameraOrbit();
 
-      const newRadius = Math.min(orbit.radius * 1.2, 20);
+      const radius = Math.min(orbit.radius * 1.2, 20);
 
-      viewer.setAttribute(
-        "camera-orbit",
-        `${orbit.theta}rad ${orbit.phi}rad ${newRadius}m`
-      );
+      viewer.cameraOrbit =
+        `${orbit.theta}rad ${orbit.phi}rad ${radius}m`;
 
     }
+
+    // Enable or disable automatic rotation
 
     function toggleRotation() {
 
       rotating = !rotating;
 
       if (rotating) {
+
         viewer.setAttribute("auto-rotate", "");
+
         status.textContent = "Automatic rotation enabled.";
+
       } else {
+
         viewer.removeAttribute("auto-rotate");
+
         status.textContent = "Automatic rotation paused.";
+
       }
 
     }
 
+    // Reset all viewing controls
+
     function resetView() {
 
-      viewer.setAttribute("camera-orbit", "auto auto auto");
+      viewer.cameraOrbit = "auto auto auto";
+
+      viewer.scale = "1 1 1";
+
+      sizeSlider.value = "1";
+
+      sizeValue.textContent = "1.0x";
 
       viewer.setAttribute("auto-rotate", "");
 
